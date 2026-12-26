@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive" />
+  <title>HASBAHÇE PARK — Mimari Peyzaj Sunumu &amp; 360° Sanal Tur</title>
+  <meta name="description" content="Hasbahçe Park Kentsel Peyzaj &amp; Mimari Projesi — 2D AutoCAD ↔ 3D Vaziyet Karşılaştırma, 10 Duraklı 360° Cycles Sanal Tur, Drone Filmi ve 30 Adet Render." />
+  <meta property="og:title" content="HASBAHÇE PARK — Mimari Peyzaj Sunumu &amp; 360° Sanal Tur" />
+  <meta property="og:description" content="2D AutoCAD vaziyet planı ↔ 3D Cycles karşılaştırması, 10 duraklı 360° sanal tur, drone filmi ve 30 adet akşam renderı." />
+  <meta property="og:image" content="renders/01_TumPark_Guneyden_Genel_Panorama.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ÜST GEZİNTİ ÇUBUĞU -->
+  <header class="topbar">
+    <a href="#top" class="brand">
+      <div class="brand-mark">H</div>
+      <div class="brand-text">
+        <strong>HASBAHÇE PARK</strong>
+        <span>Kentsel Peyzaj &amp; Mimari Sunum</span>
+      </div>
+    </a>
+    <nav class="nav-links">
+      <a href="#tour360">360° Sanal Tur</a>
+      <a href="#vaziyet">Vaziyet Planı</a>
+      <a href="#konsept">Konsept &amp; Malzeme</a>
+      <a href="#video">Drone Filmi</a>
+      <a href="#galeri">4K Galeri (31)</a>
+      <a class="btn-pdf-outline" href="Hasbahce_2D_CAD_Vaziyet.pdf" target="_blank">📐 2D CAD PDF</a>
+      <a class="btn-pdf" href="Hasbahce_A3_Mimari_Sunum.pdf" target="_blank" style="text-decoration:none;">⬇ A3 PDF Sunum</a>
+    </nav>
+  </header>
+
+  <!-- AÇILIŞ (HERO) -->
+  <section id="top" class="hero">
+    <video class="hero-video" autoplay muted loop playsinline poster="renders/01_TumPark_Guneyden_Genel_Panorama.jpg">
+      <source src="video/Hasbahce_Tanitim_Videosu.mp4" type="video/mp4" />
+    </video>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="eyebrow">Mimari Peyzaj &amp; Sosyal Yaşam Projesi</div>
+      <h1>HASBAHÇE PARK</h1>
+      <div class="subtitle">Göl, Kütüphane ve Dört Simetrik Bahçe Kurgusuyla Yaşayan Kent Parkı</div>
+      <p class="tagline">
+        Çukurda konumlanan yansıtıcı göl havzası (-0.80 m), traverten bordürlü yürüyüş yolları (+12 cm), avlu odaklı
+        Hasbahçe Kütüphanesi ve 10 noktalı %100 Cycles fotogerçekçi 360° sanal tur deneyimi.
+      </p>
+      <div class="hero-actions">
+        <a href="#tour360" class="btn-primary">✦ 360° Sanal Tura Başla (10 Durak)</a>
+        <a href="#vaziyet" class="btn-ghost">İnteraktif Vaziyet Planı</a>
+        <a href="#galeri" class="btn-ghost">30 Adet 4K Render</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÖZET METRİKLER -->
+  <div id="statsBar" class="stats-bar"></div>
+
+  <!-- 360° CYCLES SANAL TUR (MATTERPORT / STREET VIEW TARZI) -->
+  <section id="tour360" class="block tour-section">
+    <div class="sec-head">
+      <div class="eyebrow">İnteraktif 360° Cycles Deneyimi</div>
+      <h2>Parkın İçinde 360° Gezinti</h2>
+      <p>
+        Blender Cycles ile 4K çözünürlükte render alınmış 10 kilit durakta fareyle etrafa 360° bakın, tekerlekle
+        yakınlaşın ve parlayan yön oklarına veya sağ alttaki canlı vaziyet haritasına tıklayarak noktadan noktaya geçin.
+      </p>
+    </div>
+
+    <div id="tourShell" class="tour-shell">
+      <div id="tourViewport" class="tour-viewport">
+        <canvas id="panoCanvas"></canvas>
+        <div id="hotspotLayer" class="hotspot-layer"></div>
+        <div id="panoFade" class="pano-fade"></div>
+
+        <!-- Üst HUD -->
+        <div class="tour-hud-top">
+          <div class="tour-info-pill">
+            <div id="tourStopBadge" class="stop-badge">Durak 01 / 10</div>
+            <h3 id="tourStopTitle">Hasbahçe Kütüphanesi İç Avlu</h3>
+            <p id="tourStopDesc">Yükleniyor...</p>
+          </div>
+          <div class="tour-controls">
+            <button id="btnAutoRot" class="ctrl-btn active">⟳ Oto-Dönüş</button>
+            <button id="btnResetView" class="ctrl-btn">⌖ Bakışı Sıfırla</button>
+            <button id="btnFullscreen" class="ctrl-btn">⛶ Tam Ekran</button>
+          </div>
+        </div>
+
+        <div class="tour-hint">🖱 Sürükle: 360° Bak &nbsp;|&nbsp; 🔍 Tekerlek: Yakınlaş &nbsp;|&nbsp; ➜ Oklara Tıkla: İlerle</div>
+
+        <!-- Canlı Radar Mini-Harita -->
+        <div class="tour-minimap">
+          <div class="minimap-head"><span>CANLI KONUM</span><span>90° PLAN</span></div>
+          <div id="minimapStage" class="minimap-stage">
+            <img src="renders/thumbs/04_Vaziyet_90Derece_Aksam_Isikli.jpg" alt="Mini Vaziyet" />
+            <div id="minimapCone" class="minimap-cone"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alt Durak Şeridi -->
+      <div id="tourStrip" class="tour-strip"></div>
+    </div>
+  </section>
+
+  <!-- İNTERAKTİF 2D AUTOCAD ↔ 3D 90° VAZİYET PLANI -->
+  <section id="vaziyet" class="block">
+    <div class="sec-head">
+      <div class="eyebrow">2D AutoCAD Çizimi ↔ 3D Cycles Gerçekliği</div>
+      <h2>İnteraktif Vaziyet Planı &amp; 2D / 3D Karşılaştırma</h2>
+      <p>
+        Ortadaki altın kaydırıcıyı sağa-sola sürükleyerek <strong>2D AutoCAD vaziyet çiziminin</strong> birebir
+        <strong>3D akşam render'ına</strong> dönüşümünü inceleyin; numaralı odak noktalarına tıklayarak bölge
+        detaylarına ve 360° sanal tura geçin.
+      </p>
+    </div>
+
+    <div class="plan-toolbar">
+      <div class="plan-mode-group">
+        <button class="plan-mode-btn active" data-mode="compare">⇄ 2D CAD / 3D Karşılaştır</button>
+        <button class="plan-mode-btn" data-mode="cad">📐 Sadece 2D AutoCAD Planı</button>
+        <button class="plan-mode-btn" data-mode="render">🌙 Sadece 3D Akşam Vaziyet</button>
+      </div>
+      <div class="plan-dl-group">
+        <button class="ctrl-btn" onclick="window.openLightboxByFile('Hasbahce_2D_CAD_Vaziyet_Plan')">🔍 2D Planı Tam Ekran Büyüt</button>
+        <a class="ctrl-btn" href="Hasbahce_2D_CAD_Vaziyet.pdf" target="_blank" style="text-decoration:none;">⬇ Orijinal 2D CAD PDF</a>
+      </div>
+    </div>
+
+    <div class="plan-grid">
+      <div id="planCompareWrap" class="plan-canvas-wrap compare-mode">
+        <img class="plan-img-base" src="renders/04_Vaziyet_90Derece_Aksam_Isikli.jpg" alt="Hasbahçe 3D 90° Akşam Vaziyet Planı" />
+        <div id="planCadOverlay" class="plan-cad-overlay">
+          <img src="renders/Hasbahce_2D_CAD_Aligned.jpg" alt="Hasbahçe 2D AutoCAD Vaziyet Planı" />
+        </div>
+        <div id="planDivider" class="plan-divider">
+          <div class="plan-handle" title="Sürükleyerek 2D / 3D karşılaştır">⇄</div>
+        </div>
+        <span class="plan-corner-tag tag-left">2D AutoCAD Plan</span>
+        <span class="plan-corner-tag tag-right">3D Cycles Akşam</span>
+        <div id="mapPinsLayer"></div>
+      </div>
+      <aside id="planDossier" class="plan-dossier"></aside>
+    </div>
+  </section>
+
+  <!-- TASARIM KONSEPTİ & MALZEME PALETİ -->
+  <section id="konsept" class="block" style="background: var(--bg-elev); border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft);">
+    <div class="sec-head">
+      <div class="eyebrow">Mimari Yaklaşım &amp; Peyzaj Kararları</div>
+      <h2>Tasarım Konsepti &amp; Malzeme Paleti</h2>
+      <p>
+        Projenin topografya, su yüzeyi, dolaşım aksları, yapı kütleleri ve akşam aydınlatma stratejisinin özeti.
+      </p>
+    </div>
+    <div id="conceptGrid" class="concept-grid"></div>
+    <div id="materialsGrid" class="materials-grid"></div>
+  </section>
+
+  <!-- UZUN DRONE TANITIM FİLMİ -->
+  <section id="video" class="block video-section">
+    <div class="sec-head">
+      <div class="eyebrow">Sinematik Hava Çekimi</div>
+      <h2>Hasbahçe Park — Drone Tanıtım Filmi</h2>
+      <p>
+        Blender Cycles OptiX motoruyla gerçek ışın izleme (raytracing) kullanılarak alınan günbatımı drone uçuşu:
+        göl koyundan kütüphane avlusuna, dairesel meydandan dört simetrik bahçeye kesintisiz sinematik tur.
+      </p>
+    </div>
+    <div class="video-stage">
+      <video controls playsinline poster="renders/01_TumPark_Guneyden_Genel_Panorama.jpg">
+        <source src="video/Hasbahce_Tanitim_Videosu.mp4" type="video/mp4" />
+      </video>
+    </div>
+  </section>
+
+  <!-- 30 ADET 4K RENDER GALERİSİ -->
+  <section id="galeri" class="block">
+    <div class="sec-head">
+      <div class="eyebrow">Yüksek Çözünürlüklü Görselleştirme</div>
+      <h2>30 Adet 4K Akşam Render &amp; 2D AutoCAD Plan Galerisi</h2>
+      <p>
+        Bölgeye göre filtreleyin, herhangi bir kareye tıklayıp tam ekran açın; görsele tekrar tıklayarak detaylara
+        yakınlaşın (← / → tuşlarıyla hızlı geçiş).
+      </p>
+    </div>
+    <div class="filter-bar">
+      <button class="filter-btn active" data-cat="all">Tümü (31)</button>
+      <button class="filter-btn" data-cat="genel">Genel &amp; Vaziyet (6)</button>
+      <button class="filter-btn" data-cat="gol">Göl &amp; Köprüler (6)</button>
+      <button class="filter-btn" data-cat="kutuphane">Kütüphane (5)</button>
+      <button class="filter-btn" data-cat="meydan">Meydan &amp; Çardaklar (4)</button>
+      <button class="filter-btn" data-cat="bahceler">4 Simetrik Bahçe (6)</button>
+      <button class="filter-btn" data-cat="sosyal">Sosyal &amp; Spor (4)</button>
+    </div>
+    <div id="galleryGrid" class="gallery-grid"></div>
+  </section>
+
+  <!-- TAM EKRAN LIGHTBOX -->
+  <div id="lightbox" class="lightbox">
+    <button id="lbClose" class="lb-btn lb-close" title="Kapat (Esc)">✕</button>
+    <button id="lbPrev" class="lb-btn lb-prev" title="Önceki (←)">‹</button>
+    <button id="lbNext" class="lb-btn lb-next" title="Sonraki (→)">›</button>
+    <div class="lb-img-box"><img id="lbImg" src="" alt="" /></div>
+    <div class="lb-caption">
+      <h4 id="lbTitle"></h4>
+      <p id="lbDesc"></p>
+    </div>
+  </div>
+
+  <footer>
+    <strong>HASBAHÇE PARK</strong> · Mimari Peyzaj &amp; 3D Görselleştirme Sunumu · %100 Offline Web Portfolyosu &amp; 360° Cycles Sanal Tur
+  </footer>
+
+  <script src="data/site_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
